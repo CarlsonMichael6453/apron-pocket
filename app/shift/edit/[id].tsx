@@ -47,7 +47,7 @@ export default function EditShift() {
       onSubmit={async (write) => {
         await updateShift(db, shift.id, write);
         await reload();
-        router.replace(`/shift/${shift.id}`);
+        router.replace(`/shift/${shift.id}?saved=1`);
       }}
       onDelete={{
         prompt: `Delete the ${shift.roleName} shift on ${formatWeekdayDate(shift.shiftDate)}?`,

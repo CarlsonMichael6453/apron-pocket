@@ -84,6 +84,7 @@ export default function BudgetScreen() {
         <Title>Budget</Title>
         <Card>
           <Muted>{activeProfile ? "Loading your budget…" : "No budget yet. Set up your profile first, then bills and safe-to-spend will show up here."}</Muted>
+          {!activeProfile ? <Button label="Set up my profile" onPress={() => router.push("/onboarding")} /> : null}
         </Card>
       </Screen>
     );

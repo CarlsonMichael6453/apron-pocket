@@ -1,5 +1,5 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 import { doubleSource, mealSource, resolveDouble, resolveMeal } from "../../src/calc/classify";
 import { formatClock, formatHoursPhrase, formatMoney, formatPercent, formatRate, formatTipPercent } from "../../src/calc/format";
@@ -15,7 +15,8 @@ import { useTheme } from "../../src/ui/theme";
 import { Text } from "../../src/ui/text";
 
 export default function ShiftDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, saved } = useLocalSearchParams<{ id: string; saved?: string }>();
+  const [showSaved, setShowSaved] = useState(false);
   const { db, activeProfile } = useApp();
   const { palette } = useTheme();
   const [shift, setShift] = useState<ShiftRecord | null | undefined>(undefined);
@@ -30,6 +31,19 @@ export default function ShiftDetail() {
       void load();
     }, [load]),
   );
+
+  useEffect(() => {
+    if (saved === "1" && shift?.id === id) {
+      setShowSaved(true);
+      router.setParams({ saved: undefined });
+    }
+  }, [saved, shift?.id, id]);
+
+  useEffect(() => {
+    if (!showSaved) return;
+    const timer = setTimeout(() => setShowSaved(false), 2400);
+    return () => clearTimeout(timer);
+  }, [showSaved]);
 
   if (!activeProfile || shift === undefined) return null;
   if (!shift) {
@@ -84,7 +98,12 @@ export default function ShiftDetail() {
   return (
     <Screen withHeader>
       <Title>{shift.roleName}</Title>
-      <Muted>{formatWeekdayDate(shift.shiftDate)}</Muted>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+        <Muted>{formatWeekdayDate(shift.shiftDate)}</Muted>
+        {showSaved ? (
+          <Text accessibilityLiveRegion="polite" style={{ color: palette.accent, fontWeight: "700" }}>Shift saved</Text>
+        ) : null}
+      </View>
       <Card>
         <Text style={{ color: palette.text, fontSize: 18, fontWeight: "700" }}>{formatHoursPhrase(shift.durationMinutes)}</Text>
         {shift.hoursMode === "clock" && shift.startMinutes != null && shift.endMinutes != null ? (

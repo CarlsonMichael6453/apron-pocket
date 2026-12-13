@@ -15,7 +15,7 @@ export default function Welcome() {
   }
 
   return (
-    <Screen>
+    <Screen narrow>
       <Title>Welcome</Title>
       <Text style={{ color: palette.text, fontSize: 18, lineHeight: 26 }}>
         Apron Pocket is a private record of your shifts, tips, and take-home. It stays on this device.

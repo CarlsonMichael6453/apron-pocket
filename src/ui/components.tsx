@@ -35,12 +35,14 @@ export function Screen({
   footer,
   scroll = true,
   withHeader = false,
+  narrow = false,
   tipJar = false,
 }: {
   children: ReactNode;
   footer?: ReactNode;
   scroll?: boolean;
   withHeader?: boolean;
+  narrow?: boolean;
   tipJar?: boolean;
 }) {
   const { appearance } = useTheme();
@@ -68,7 +70,7 @@ export function Screen({
         scrollY.current = event.nativeEvent.contentOffset.y;
       }}
       scrollEventThrottle={16}
-      contentContainerStyle={styles.scroll}
+      contentContainerStyle={[styles.scroll, narrow && styles.narrow]}
       keyboardShouldPersistTaps="handled"
       style={styles.fill}
     >
@@ -468,6 +470,7 @@ export function ErrorList({ errors }: { errors: string[] }) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  narrow: { width: "100%", alignSelf: "center", maxWidth: 560 },
   scroll: { padding: 20, paddingBottom: 32, gap: 16 },
   title: { fontSize: 32, fontWeight: "700", letterSpacing: -0.6 },
   muted: { fontSize: 15, lineHeight: 21 },
