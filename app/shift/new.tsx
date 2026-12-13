@@ -44,7 +44,7 @@ export default function NewShift() {
         const id = await saveNewShift(db, write);
         const count = await countShifts(db, activeProfile.id);
         await reload();
-        router.replace(`/shift/${id}`);
+        router.replace(`/shift/${id}?saved=1`);
         if (shouldAskAfterShiftCount(count)) requestReviewMoment("shift");
       }}
     />

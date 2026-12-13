@@ -71,6 +71,7 @@ export default function Home() {
         <Title>Home</Title>
         <Card>
           <Muted>No profile yet. Finish the quick intro and tonight's shift can be logged here.</Muted>
+          <Button label="Set up my profile" onPress={() => router.push("/onboarding")} />
         </Card>
       </Screen>
     );

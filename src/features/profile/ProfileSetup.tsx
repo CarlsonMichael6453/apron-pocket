@@ -47,7 +47,7 @@ export function ProfileSetup({
   }
 
   return (
-    <Screen withHeader={withHeader}>
+    <Screen narrow withHeader={withHeader}>
       <Title>Quick intro?</Title>
       <Text style={{ color: palette.text, fontSize: 17, lineHeight: 24 }}>
         Add a name or a job so we know whose tips these are.
