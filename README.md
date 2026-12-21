@@ -6,11 +6,17 @@ It is a personal record of what you type. It is not payroll, tax, or legal advic
 
 ## Use it on an iPhone
 
-**https://carlsonmichael6453.github.io/tiptracker/**
+**https://carlsonmichael6453.github.io/apron-pocket/**
 
 Open that address in Safari, then use Share → Add to Home Screen. Shifts are stored in that browser (IndexedDB). They are not uploaded, and they are not the same book as a copy running in Expo Go or a future App Store build. Clearing Safari website data deletes them. GitHub Pages cannot turn on the special headers the native SQLite file needs in a browser, so this copy uses browser storage instead of `expo-sqlite`.
 
 This version includes every planning tool for free. There are no trials, charges or caps on bills, envelopes and savings goals. Earlier versions and this release share the same backup format and browser storage names.
+
+### Coming from the old address
+
+The site used to be at `carlsonmichael6453.github.io/tiptracker/`. Storage names keep the old `tiptracker` id, so a Safari tab that still opens the old address moves to the new one by itself and keeps its shifts.
+
+A Home Screen app added from the old address keeps its own copy of the shifts. If it shows "Apron Pocket has a new address", follow its three steps: save a backup there, add the new address to your Home Screen from Safari, then open Settings → Restore from backup in the new app. Delete the old icon only after the new app shows your shifts.
 
 ## Everyday use
 

@@ -2,7 +2,7 @@
 
 ## Before distribution
 
-- [ ] Keep `com.apronpocket.app`, `/tiptracker/` and the existing storage and backup identifiers. Coordinate any later URL change with the separate migration work in PR 34. Keep the original Home Screen installation until the new ledger is verified.
+- [ ] Keep `com.apronpocket.app`, `/apron-pocket/` and the existing `tiptracker` storage and backup identifiers. Keep the original Home Screen installation until the new ledger is verified.
 - [ ] Run a fresh `npm ci`, typecheck, unit suite and stamped phone browser checks. Inspect the generated site for the local OCR worker and data files. Verify the service worker on actual iPhone Safari and an installed Home Screen copy.
 - [ ] On signed iOS and Android builds test opening, backgrounding, killing, retrying, updating an older install, lack of storage, and denying or cancelling document selection. Check keyboard clearance, large text, contrast and screen reader labels.
 - [ ] Start with a synthetic Home Screen ledger containing multiple profiles, roles, overnight shifts, bills, envelopes, savings goals, tax settings, cash deposits and a stub with a saved photo. Save a private backup. Cancel sharing once and check the backup date. Locate the saved file before confirming success.
