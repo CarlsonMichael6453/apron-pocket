@@ -321,13 +321,21 @@ test("a Safari tab on iPhone shows the Home Screen hint", async ({ page }) => {
 
 test("the year-end report adds up a logged shift", async ({ page }) => {
   await setUp(page);
+  const { shiftYear, january } = await page.evaluate(() => {
+    const now = new Date();
+    return { shiftYear: now.getFullYear(), january: now.getMonth() === 0 };
+  });
   await startShift(page, { hours: "6", tips: "180" });
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Total hours entered.")).toBeVisible();
 
   await page.goto(`${APP}summary`, { waitUntil: "domcontentloaded" });
   await page.getByRole("button", { name: "Year-end tip report", exact: true }).click();
-  const totals = page.getByText(/^Totals for \d{4}$/);
+  // January intentionally defaults to the previous tax year, whereas this fixture
+  // logged the shift in the current civil year. Select the year containing the record.
+  if (january) await expect(page.getByText(`No shifts in ${shiftYear - 1}.`, { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: String(shiftYear), exact: true }).click();
+  const totals = page.getByText(`Totals for ${shiftYear}`, { exact: true });
   await expect(totals).toBeVisible();
   // 6 hours at $16.50 is $99.00, plus $180.00 in tips.
   await expect(page.getByText("Total before withholding", { exact: true }).locator("..")).toContainText("$279.00");
