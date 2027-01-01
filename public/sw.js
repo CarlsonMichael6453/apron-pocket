@@ -36,7 +36,16 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then(async (keys) => {
-        const older = keys.filter((key) => (key.startsWith(PREFIX) && key !== CACHE) || LEGACY.test(key));
+        const older = keys.filter((key) => key.startsWith(PREFIX) && key !== CACHE);
+        // Pre-migration caches had no scope in their names. Only reclaim one when every
+        // saved request belongs to this address; keep old /tiptracker/ offline copies intact.
+        for (const key of keys.filter((key) => LEGACY.test(key))) {
+          const requests = await (await caches.open(key)).keys();
+          if (requests.length && requests.every((request) => {
+            const url = new URL(request.url);
+            return url.origin === self.location.origin && url.pathname.startsWith(SCOPE);
+          })) older.push(key);
+        }
         await carryOver(older);
         await Promise.all(older.map((key) => caches.delete(key)));
       })

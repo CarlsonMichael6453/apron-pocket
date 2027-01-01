@@ -6,7 +6,7 @@ It is a personal record of what you type. It is not payroll, tax, or legal advic
 
 ## Use it on an iPhone
 
-**https://carlsonmichael6453.github.io/tiptracker/**
+**https://carlsonmichael6453.github.io/apron-pocket/**
 
 Open that address in Safari, then use Share → Add to Home Screen. Shifts are stored in that browser (IndexedDB). They are not uploaded, and they are not the same book as a copy running in Expo Go or a future App Store build. Clearing Safari website data deletes them. GitHub Pages cannot turn on the special headers the native SQLite file needs in a browser, so this copy uses browser storage instead of `expo-sqlite`.
 
@@ -20,6 +20,12 @@ This version includes every planning tool for free. There are no trials, charges
 - Enter pay stubs manually on every platform. The browser can also read photos and text PDFs. A photo of a page works for an image-only PDF. The first use downloads reader files from this site. Review dates, hours and amounts before saving. Photo retention starts off. A saved photo can be viewed or removed separately from the numbers.
 - **Settings → Save a backup** exports an unencrypted JSON file with all profiles, financial records and any saved stub photos. Store it privately. A CSV is for reporting. To move devices, keep the old app intact, save any records on the destination first, then use **Restore from backup** there. Check the counts before replacing the destination. On native builds, confirm a file was saved only after locating it. Removing a photo or a record leaves previous exported copies unchanged.
 - A stalled startup offers Retry. Keep site data and the original app until records have been checked. On an iPhone the Home Screen installation and a Safari tab can have separate storage.
+
+### Coming from the old address
+
+The site used to be at `carlsonmichael6453.github.io/tiptracker/`. Storage names keep the old `tiptracker` id, so a Safari tab that still has the move-ready copy cached can move to the new address and keep its shifts. If the old address returns a 404 in a regular tab, open the new link in the same browser without clearing website data.
+
+A Home Screen app added from the old address keeps its own copy of the shifts. If it shows "Apron Pocket has a new address", follow its three steps: save a backup there, add the new address to your Home Screen from Safari, then open Settings → Restore from backup in the new app. Delete the old icon only after the new app shows your shifts.
 
 ## Open it on your phone with Expo Go
 
