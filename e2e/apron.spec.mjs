@@ -578,3 +578,93 @@ test("budget only commits valid drafts and accounts for purchases and buffer tra
   await expect(page.getByText(/Every Pro tool is free in this version/)).toBeVisible();
   await expect(page.getByText(/\$2\/month|Try 7 days|Buy \$/)).toHaveCount(0);
 });
+
+test("rent due on the 31st is counted in a 30-day month", async ({ page }) => {
+  const tap = (name) => page.getByRole("button", { name, exact: true }).click();
+  // Wednesday, April 28, 2027. The week runs to May 4 and holds April 30, the month's last day.
+  await page.clock.setFixedTime(new Date("2027-04-28T19:00:00Z"));
+  await setUp(page);
+  await page.goto(APP + "budget", { waitUntil: "domcontentloaded" });
+  await tap("My floor");
+  await field(page, "Weekly floor").fill("1200");
+  await tap("Save weekly floor");
+  await expect(page.getByRole("button", { name: "Save weekly floor" })).toHaveCount(0);
+  await field(page, "Bill name").fill("Rent");
+  await field(page, "Amount").fill("900");
+  await field(page, "Day of the month").fill("31");
+  await expect(page.getByText("In a shorter month this bill counts on the month’s last day.")).toBeVisible();
+  await tap("Add monthly bill");
+  await expect(page.getByText(/Rent · \$900\.00 · monthly on day 31, or the last day of a shorter month · due this pay period/)).toBeVisible();
+  await expect(page.getByText(/\$1,200\.00 minus \$900\.00 due 04-28–05-04/)).toBeVisible();
+  await expect(page.getByText("$300.00", { exact: true }).first()).toBeVisible();
+  await shot(page, "15-rent-on-the-31st");
+
+  // A yearly bill cannot be saved on a date that does not exist.
+  await tap("Yearly");
+  await field(page, "Bill name").fill("Insurance");
+  await field(page, "Amount").fill("240");
+  await field(page, "Month (1–12)").fill("4");
+  await tap("Add yearly bill");
+  await expect(dialog(page)).toContainText("April has 30 days. Enter a day from 1 to 30.");
+  await dialog(page).getByRole("button", { name: "OK", exact: true }).click();
+  await field(page, "Day of the month").fill("29");
+  await field(page, "Month (1–12)").fill("2");
+  await expect(page.getByText("In a year without Feb 29 this bill counts on Feb 28.")).toBeVisible();
+  await tap("Add yearly bill");
+  await expect(page.getByText(/Insurance · \$240\.00 · yearly on Feb 29, or Feb 28 in other years/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/Rent · \$900\.00 · monthly on day 31/)).toBeVisible();
+});
+
+test("hours and tips typed with a leading point are read", async ({ page }) => {
+  await setUp(page);
+  await startShift(page, { hours: ".5", tips: ".50" });
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Total hours entered.")).toBeVisible();
+  // Half an hour at $16.50 is $8.25, plus 50 cents in tips.
+  await expect(page.getByText("$8.75").first()).toBeVisible();
+  expect(await savedShiftCount(page)).toBe(1);
+});
+
+test("Settings opens help and the privacy policy", async ({ page }) => {
+  await setUp(page);
+  await page.goto(APP + "settings", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Help and support", exact: true }).click();
+  await expect(page.getByText("Answers to the questions that come up most, and how to reach us.")).toBeVisible();
+  // Settings, underneath, has a Privacy policy button of its own.
+  await page.getByRole("button", { name: "Privacy policy", exact: true }).last().click();
+  await expect(page.getByText("Apron Pocket has no account and no sign-in.")).toBeVisible();
+  await shot(page, "16-privacy-in-app");
+});
+
+test("the plain privacy and support pages open without the app", async ({ page }) => {
+  const privacy = await page.goto(APP + "privacy.html");
+  expect(privacy.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible();
+  await expect(page.getByText("Apron Pocket sets no cookies.")).toBeVisible();
+  await shot(page, "17-privacy-page");
+  await page.getByRole("link", { name: "Help and support" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Help and support" })).toBeVisible();
+  // A visitor who never ran the app gets no offline worker from these pages.
+  expect(await page.evaluate(async () => (navigator.serviceWorker ? (await navigator.serviceWorker.getRegistrations()).length : 0))).toBe(0);
+  await page.getByRole("link", { name: "← Open Apron Pocket" }).click();
+  await expect(page.getByRole("button", { name: "Skip", exact: true })).toBeVisible();
+});
+
+test("reading the privacy page never replaces the app's offline copy", async ({ page, context, browserName }) => {
+  test.skip(browserName === "webkit", "Playwright's offline mode doesn't run service workers in WebKit");
+  await setUp(page);
+  await waitForSavedCopy(page);
+  await page.goto(APP + "privacy.html");
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible();
+  await page.goto(APP + "support.html");
+  await expect(page.getByRole("heading", { level: 1, name: "Help and support" })).toBeVisible();
+
+  await context.setOffline(true);
+  await page.goto(APP);
+  await expect(page.getByRole("button", { name: "Log shift", exact: true })).toBeVisible();
+  // The page that was read once is still there with no signal.
+  await page.goto(APP + "privacy.html");
+  await expect(page.getByRole("heading", { level: 1, name: "Privacy policy" })).toBeVisible();
+  await context.setOffline(false);
+});
