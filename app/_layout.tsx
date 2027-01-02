@@ -78,6 +78,8 @@ function Navigation() {
         <Stack.Screen name="feedback" options={{ title: "Send feedback" }} />
         <Stack.Screen name="report/year" options={{ title: "Year-end report" }} />
         <Stack.Screen name="pro" options={{ title: "Pro" }} />
+        <Stack.Screen name="about/privacy" options={{ title: "Privacy" }} />
+        <Stack.Screen name="about/support" options={{ title: "Help" }} />
       </Stack>
     </>
   );
