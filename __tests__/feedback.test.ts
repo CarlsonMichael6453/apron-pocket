@@ -35,7 +35,7 @@ describe("feedback mail", () => {
     expect(mail.body).not.toContain("take-home");
     expect(mail.body).not.toContain("$");
     expect(mail.url.startsWith(`mailto:${FEEDBACK_EMAIL}?`)).toBe(true);
-    expect(FEEDBACK_EMAIL).toBe("bykeh1sy@mail.grokbot.com");
+    expect(FEEDBACK_EMAIL).toBe("hello@koiflame.com");
     expect(decodeURIComponent(mail.url)).toContain(mail.subject);
   });
 
