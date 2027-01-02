@@ -1,4 +1,4 @@
-import { addDays, weekdayIndex } from "./dates";
+import { addDays, daysInMonth, MONTH_SHORT, WEEKDAY_SHORT, weekdayIndex } from "./dates";
 import type { BudgetLedger, CashChip } from "../budget/types";
 import type { ShiftRecord } from "../domain/types";
 import { cashSplitOf } from "./shift";
@@ -13,7 +13,10 @@ export type BudgetBill = {
   name: string;
   amountCents: number;
   frequency: BillFrequency;
-  /** Weekday 0–6 when weekly. Day of month 1–31 otherwise. */
+  /**
+   * Weekday 0–6 when weekly. Day of month 1–31 otherwise. A day the month does not have
+   * (the 31st in April, the 29th in most Februaries) means that month's last day.
+   */
   dueDay: number;
   /** 1–12 when yearly. */
   dueMonth: number | null;
@@ -47,7 +50,7 @@ export function billsDueInPeriod(bills: BudgetBill[], start: string, end: string
   let guard = 0;
   while (cursor <= end && guard < 40) {
     for (const bill of bills) {
-      if (billHits(bill, cursor)) due.add(bill.id);
+      if (billDueOn(bill, cursor)) due.add(bill.id);
     }
     cursor = addDays(cursor, 1);
     guard += 1;
@@ -159,9 +162,31 @@ export function budgetCsv(rows: { type: string; date: string; name: string; cent
   return lines.join("\n");
 }
 
-function billHits(bill: BudgetBill, iso: string): boolean {
+/**
+ * Whether a bill comes due on this date. A monthly or yearly bill whose day is past the end
+ * of the month comes due on that month's last day, so rent on the 31st is still counted in
+ * April and a yearly bill on Feb 29 is still counted in a year without one.
+ */
+export function billDueOn(bill: BudgetBill, iso: string): boolean {
   if (bill.frequency === "weekly") return weekdayIndex(iso) === bill.dueDay;
-  const [, month, day] = iso.split("-").map(Number);
-  if (bill.frequency === "monthly") return day === bill.dueDay;
-  return month === bill.dueMonth && day === bill.dueDay;
+  const [year, month, day] = iso.split("-").map(Number);
+  if (bill.frequency === "yearly" && month !== bill.dueMonth) return false;
+  return day === Math.min(bill.dueDay, daysInMonth(year, month));
+}
+
+/** The longest a month can be, so Feb 29 is a real date and Feb 30 or Apr 31 is not. */
+export function longestMonth(month: number): number {
+  return daysInMonth(2024, month);
+}
+
+/** “monthly on day 31, or the last day of a shorter month”. Shown beside each bill. */
+export function describeBillDue(bill: BudgetBill): string {
+  if (bill.frequency === "weekly") return `weekly on ${WEEKDAY_SHORT[bill.dueDay] ?? "its day"}`;
+  if (bill.frequency === "monthly") {
+    return bill.dueDay > 28 ? `monthly on day ${bill.dueDay}, or the last day of a shorter month` : `monthly on day ${bill.dueDay}`;
+  }
+  const name = bill.dueMonth ? MONTH_SHORT[bill.dueMonth - 1] : undefined;
+  if (!name || !bill.dueMonth) return `yearly on day ${bill.dueDay}`;
+  const day = Math.min(bill.dueDay, longestMonth(bill.dueMonth));
+  return bill.dueMonth === 2 && day === 29 ? "yearly on Feb 29, or Feb 28 in other years" : `yearly on ${name} ${day}`;
 }

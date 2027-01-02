@@ -37,9 +37,11 @@ export function parseMoney(text: string): MoneyParse {
   if (!text.trim()) return { status: "blank" };
   let t = text.trim().replace(/^\$\s*/, "");
   if (t.startsWith("-")) return { status: "negative" };
+  // ".50" and ",50" are fifty cents, the way people type an amount under a dollar.
+  if (/^[.,]\d{1,2}$/.test(t)) t = "0." + t.slice(1);
   // One or two digits after a decimal comma are cents. Only strip grouping
   // separators after matching the entire amount, never arbitrary punctuation.
-  if (/^\d+,\d{1,2}$/.test(t)) t = t.replace(",", ".");
+  else if (/^\d+,\d{1,2}$/.test(t)) t = t.replace(",", ".");
   else if (/^[1-9]\d{0,2}(,\d{3})+(\.\d{1,2})?$/.test(t)) t = t.replace(/,/g, "");
   else if (/^[1-9]\d{0,2}(\.\d{3})+,\d{1,2}$/.test(t)) t = t.replace(/\./g, "").replace(",", ".");
   if (!/^\d+(\.\d{1,2})?$/.test(t)) return { status: "invalid" };
@@ -56,11 +58,12 @@ export type PercentParse =
   | { status: "negative" }
   | { status: "invalid" };
 
-/** "4" → 400, "2.5" → 250, "4.25" → 425. Does not cap at 100%. */
+/** "4" → 400, "2.5" → 250, "4.25" → 425, ".5" → 50. Does not cap at 100%. */
 export function parsePercent(text: string): PercentParse {
   if (!text.trim()) return { status: "blank" };
-  const t = text.trim().replace(/%$/, "").replace(",", ".");
+  let t = text.trim().replace(/%$/, "").replace(",", ".");
   if (t.startsWith("-")) return { status: "negative" };
+  if (/^\.\d/.test(t)) t = "0" + t;
   if (!/^\d+(\.\d{0,2})?$/.test(t) || t.endsWith(".")) return { status: "invalid" };
   const [whole, frac = ""] = t.split(".");
   const padded = (frac + "00").slice(0, 2);

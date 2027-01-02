@@ -4,6 +4,7 @@ import { Pressable, View } from "react-native";
 import { compareStubToShifts, formatHours, hoursToMinutes, isLowConfidence, parsePayStub, taxTotalCents, type StubDraft } from "../../src/calc/payStub";
 import { speakMoney } from "../../src/calc/tipJar";
 import { parseMoney } from "../../src/calc/money";
+import { leadingZero } from "../../src/calc/hours";
 import { listShifts } from "../../src/repo/repository";
 import { requestReviewMoment } from "../../src/feedback/reviewBus";
 import { shouldAskAfterCleanStub } from "../../src/feedback/message";
@@ -213,7 +214,7 @@ function MoneyEdit({ label, field, cents, draft, onChange, validate }: { validat
 
 function numberOrNull(value: string): number | null {
   if (value.trim() === "") return null;
-  const normalized = value.trim().replace(",", ".");
+  const normalized = leadingZero(value.trim().replace(",", "."));
   if (!/^\d+(\.\d{1,4})?$/.test(normalized)) return null;
   const parsed = Number(normalized);
   return Number.isSafeInteger(hoursToMinutes(parsed)) ? parsed : null;

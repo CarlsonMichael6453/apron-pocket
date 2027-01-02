@@ -93,10 +93,15 @@ export function weekRange(today: string, weekStartsOn: number): { start: string;
   return { start, end: addDays(start, 6) };
 }
 
+/** How many days a month has. Month is 1–12. */
+export function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
 export function monthRange(today: string): { start: string; end: string } {
   const [y, m] = today.split("-").map(Number);
   const start = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-01`;
-  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const last = daysInMonth(y, m);
   const end = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(last).padStart(2, "0")}`;
   return { start, end };
 }

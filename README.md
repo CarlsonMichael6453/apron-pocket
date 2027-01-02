@@ -16,6 +16,7 @@ This version includes every planning tool for free. There are no trials, charges
 
 - A five-hour shift at $16.50 per hour plus `12,50` in guest tips gives $95.00 before withholding. Enter `12.50` or `12,50`. The app checks whole amounts, including grouped values like `1,234.56`. Use Cash & card to see the split between cash kept and the estimated paycheck before withholding.
 - **Repeat shift setup** starts a new draft with the role’s current defaults. Check the new date and fill in hours, tips and sales. The original shift stays unchanged.
+- A monthly bill due on the 29th, 30th or 31st counts on the last day of a shorter month. A yearly bill on Feb 29 counts on Feb 28 in other years.
 - In Budget, save the weekly floor or tax percentage after editing. A spend can be assigned to an envelope or entered outside envelopes. The breakdown counts purchases, remaining reserves and the current week’s buffer transfer. You can undo that transfer. These entries never move money at a bank.
 - Enter pay stubs manually on every platform. The browser can also read photos and text PDFs. A photo of a page works for an image-only PDF. The first use downloads reader files from this site. Review dates, hours and amounts before saving. Photo retention starts off. A saved photo can be viewed or removed separately from the numbers.
 - **Settings → Save a backup** exports an unencrypted JSON file with all profiles, financial records and any saved stub photos. Store it privately. A CSV is for reporting. To move devices, keep the old app intact, save any records on the destination first, then use **Restore from backup** there. Check the counts before replacing the destination. On native builds, confirm a file was saved only after locating it. Removing a photo or a record leaves previous exported copies unchanged.
@@ -79,6 +80,8 @@ npm run typecheck
 npm test -- --runInBand
 npx expo export --platform web
 ```
+
+The privacy policy and the support page are written once, in `src/legal/pages.ts`. The app shows them from Settings, and the web copy also serves them as `public/privacy.html` and `public/support.html`, the addresses a store listing asks for. After editing the text, write the two files again with `WRITE_LEGAL_PAGES=1 npm test -- legalPages`. The unit suite fails while they differ.
 
 The tests exercise the actual SQLite schema with `node:sqlite`, browser storage adapters, rollback, cross-platform restore, money parsing, budgets, goals, roles and shifts. The phone browser suite in `e2e/` runs against a web export stamped as in `.github/workflows/check.yml`. It includes synthetic photo and PDF scans and a reload after removing a saved photo. See [release checks](RELEASE.md) for the remaining device and human checks.
 

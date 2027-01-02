@@ -11,6 +11,9 @@
  * - Build files under /_expo/ and /assets/ have content hashes in their names, so a cached
  *   copy is never stale: cache first.
  * - Everything else in the site (icons, manifest, PDF reader): network first, cache as backup.
+ * - The privacy and support pages are plain pages of their own beside the app. They are kept
+ *   like any other file and never as "the page", or the policy would open in place of the
+ *   shifts the next time there is no signal.
  * - version.json and this file always go to the network.
  *
  * The deploy workflow swaps the BUILD placeholder below for the commit, so each deploy installs
@@ -26,6 +29,8 @@ const PREFIX = `apron-pocket:${SCOPE}:`;
 const CACHE = `${PREFIX}${BUILD}`;
 // Cache names before the address was part of them.
 const LEGACY = /^apron-pocket-/;
+// Plain pages served beside the app. GitHub Pages also answers for them without ".html".
+const OWN_PAGES = ["privacy", "privacy.html", "support", "support.html"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(precache().then(() => self.skipWaiting()));
@@ -85,6 +90,10 @@ async function carryOver(keys) {
   }
 }
 
+function isOwnPage(pathname) {
+  return OWN_PAGES.includes(pathname.slice(SCOPE.length));
+}
+
 function isHashed(pathname) {
   return pathname.startsWith(`${SCOPE}_expo/`) || pathname.startsWith(`${SCOPE}assets/`);
 }
@@ -97,7 +106,7 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.endsWith("/version.json") || url.pathname.endsWith("/sw.js")) return;
 
   if (request.mode === "navigate") {
-    event.respondWith(page(request));
+    event.respondWith(isOwnPage(url.pathname) ? networkFirst(request) : page(request));
     return;
   }
   event.respondWith(isHashed(url.pathname) ? cacheFirst(request) : networkFirst(request));

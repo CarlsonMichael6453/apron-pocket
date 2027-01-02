@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import type { BudgetLedger, CashChip } from "../../src/budget/types";
 import {
@@ -7,6 +7,7 @@ import {
   billsDueInPeriod,
   budgetCsv,
   cashOnHand,
+  describeBillDue,
   drawFromBuffer,
   envelopeRemaining,
   leftAfterBills,
@@ -19,6 +20,7 @@ import {
 } from "../../src/calc/budget";
 import { addDays, todayCivil, WEEKDAY_SHORT, weekRange } from "../../src/calc/dates";
 import { parseMoney, parsePercent } from "../../src/calc/money";
+import { billDateProblem, billDayHint, budgetSaveFailedMessage } from "../../src/calc/wording";
 import { formatMoney, formatRate } from "../../src/calc/format";
 import { periodTotals } from "../../src/calc/period";
 import { canAdd, isPro } from "../../src/config/pro";
@@ -163,7 +165,7 @@ function ProfileBudget() {
       });
     } catch {
       await load();
-      await tell("Budget change wasn’t saved", "Check the latest budget and available storage, then try again. Another tab may have changed these records.");
+      await tell("Budget change wasn’t saved", budgetSaveFailedMessage(Platform.OS));
       return false;
     } finally {
       saving.current = false;
@@ -179,10 +181,10 @@ function ProfileBudget() {
       return;
     }
     const frequency = sinking ? "yearly" : billFrequency;
-    const monthDay = /^\d{1,2}$/.test(dueDay.trim()) ? Number(dueDay) : NaN;
-    if (frequency !== "weekly" && (!Number.isInteger(monthDay) || monthDay < 1 || monthDay > 31)) return tell("Enter a day from 1 to 31.");
-    const month = /^\d{1,2}$/.test(dueMonth.trim()) ? Number(dueMonth) : NaN;
-    if (frequency === "yearly" && (!Number.isInteger(month) || month < 1 || month > 12)) return tell("Enter a month from 1 to 12.");
+    const monthDay = typedNumber(dueDay);
+    const month = typedNumber(dueMonth);
+    const problem = billDateProblem(frequency, monthDay, frequency === "yearly" ? month : null);
+    if (problem) return tell(problem);
     const bill: BudgetBill = {
       id: newId(),
       name: billName.trim(),
@@ -266,7 +268,7 @@ function ProfileBudget() {
           return (
             <View key={bill.id} style={{ flexDirection: "row", justifyContent: "space-between", gap: 8, minHeight: 44, alignItems: "center" }}>
               <Text style={{ color: palette.text, flex: 1 }}>
-                {bill.name} · {formatMoney(bill.amountCents)} · {describeDue(bill)}
+                {bill.name} · {formatMoney(bill.amountCents)} · {describeBillDue(bill)}
                 {bill.sinking ? ` · set aside ${formatMoney(Math.round(bill.amountCents / 52))}/week` : ""}
                 {hits ? " · due this pay period" : ""}
               </Text>
@@ -290,7 +292,12 @@ function ProfileBudget() {
         {billFrequency === "weekly" ? (
           <Chips value={weekday} onChange={setWeekday} options={WEEKDAY_SHORT.map((label, index) => ({ value: String(index), label }))} />
         ) : (
-          <Field label="Day of the month" value={dueDay} onChangeText={setDueDay} />
+          <Field
+            label="Day of the month"
+            value={dueDay}
+            onChangeText={setDueDay}
+            hint={billDayHint(billFrequency, typedNumber(dueDay), billFrequency === "yearly" ? typedNumber(dueMonth) : null)}
+          />
         )}
         {billFrequency === "yearly" ? <Field label="Month (1–12)" value={dueMonth} onChangeText={setDueMonth} /> : null}
         <Button label={canAdd("bills", ledger.bills.length, pro) ? "Add " + billFrequency + " bill" : "Bill limit on the free plan"} onPress={() => addBill(false)} />
@@ -509,10 +516,9 @@ function markDeposited(ledger: BudgetLedger, chip: CashChip): BudgetLedger {
   return { ...ledger, cash: [...ledger.cash, { ...chip, id: chip.shiftId ? `cash-${chip.shiftId}` : newId(), deposited: true }] };
 }
 
-function describeDue(bill: BudgetBill): string {
-  if (bill.frequency === "weekly") return `weekly ${WEEKDAY_SHORT[bill.dueDay] ?? ""}`.trim();
-  if (bill.frequency === "yearly") return `yearly month ${bill.dueMonth ?? "?"} day ${bill.dueDay}`;
-  return `monthly day ${bill.dueDay}`;
+/** One or two typed digits as a number, or NaN. */
+function typedNumber(text: string): number {
+  return /^\d{1,2}$/.test(text.trim()) ? Number(text) : NaN;
 }
 
 function moneyHint(text: string): string | undefined {

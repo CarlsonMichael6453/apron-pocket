@@ -305,6 +305,7 @@ function SettingsContent() {
           <Text style={{ color: palette.text, fontWeight: "700", fontSize: 17 }}>Send feedback</Text>
           <Text style={{ color: palette.muted, fontSize: 13 }}>A rating and a note. Your shifts stay on this device.</Text>
         </Pressable>
+        <Button label="Help and support" kind="secondary" onPress={() => router.push("/about/support")} />
         <Button label={REPLAY_TOUR_LABEL} kind="secondary" onPress={() => router.push("/tour?replay=1")} />
         <Button label="See Pro" kind="secondary" onPress={() => router.push("/pro")} />
       </Card>
@@ -462,6 +463,7 @@ function SettingsContent() {
             ? "This web copy keeps your shifts in this browser. It does not upload them, and it does not share them with a copy you install from the App Store."
             : "Your shifts stay on this phone. If you back up your phone, your shifts may be in that backup. Apron Pocket does not upload them."}
         </Muted>
+        <Button label="Privacy policy" kind="secondary" onPress={() => router.push("/about/privacy")} />
       </Card>
 
       <Button label="Delete all data" kind="danger" onPress={() => router.push("/data/delete")} />
