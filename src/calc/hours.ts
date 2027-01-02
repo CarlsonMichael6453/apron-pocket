@@ -8,10 +8,10 @@ export type DurationParse =
 
 /**
  * Decimal hours or hours-and-minutes.
- * "6.5" → 390. "6" + "30" → 390. "24" → 1440. "0" is a zero, not a blank.
+ * "6.5" → 390. ".5" → 30. "6" + "30" → 390. "24" → 1440. "0" is a zero, not a blank.
  */
 export function parseDurationInput(hoursText: string, minutesText: string): DurationParse {
-  const hours = hoursText.trim().replace(",", ".");
+  const hours = leadingZero(hoursText.trim().replace(",", "."));
   const minutes = minutesText.trim();
   if (hours === "" && minutes === "") return { ok: false, problem: "blank" };
 
@@ -43,6 +43,11 @@ export function parseDurationInput(hoursText: string, minutesText: string): Dura
   if (total === 0) return { ok: false, problem: "zero" };
   if (total > 1440) return { ok: false, problem: "over24" };
   return { ok: true, minutes: total };
+}
+
+/** ".5" is read as "0.5". A lone point is left alone, so it is still refused. */
+export function leadingZero(text: string): string {
+  return /^\.\d/.test(text) ? "0" + text : text;
 }
 
 /** Clock difference. Equal times are invalid. End before start crosses midnight. */
